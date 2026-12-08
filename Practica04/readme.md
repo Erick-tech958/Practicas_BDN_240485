@@ -1,94 +1,42 @@
-# Práctica 04 - Base de Datos
+# Práctica 04 — Procesos de simulación de compra
 
-Repositorio correspondiente a la **Práctica 04** de la asignatura de Base de Datos. Este proyecto cuenta con una aplicación web desarrollada con Vite y TypeScript, scripts SQL para la creación y siembra de la base de datos, respaldos de seguridad y su despliegue activo en **GitHub Pages**.
+Repositorio de la práctica de Bases de Datos. Incluye el respaldo MySQL de trabajo, semillas de productos y categorías, consultas de verificación y la aplicación publicada en GitHub Pages.
 
-🌐 **Enlace al proyecto publicado (GitHub Pages):**  
-👉 [https://Erick-tech958.github.io/Practicas_BDN_240485/Practica03/](https://erick-tech958.github.io/Practicas_BDN_240485/)
+**GitHub Pages:** [Abrir Practica04](https://erick-tech958.github.io/Practicas_BDN_240485/Practica04/)
 
----
-
-## 📁 Estructura del Proyecto
+## Estructura
 
 ```text
-Practica03/
-├── backups/           # Copias de seguridad y respaldos de la base de datos (.sql)
-├── data/              # Archivos de datos e información del proyecto
-├── docs/              # Archivos compilados para la publicación en GitHub Pages
-├── queries/           # Consultas SQL utilizadas en la práctica
-├── scripts/           # Scripts de automatización y utilidad
-├── seeds/             # Datos de prueba (semillas) para la base de datos
-├── .gitignore         # Archivos y carpetas excluidos de Git
-├── _build_metadata.py # Script auxiliar de metadatos para la compilación
-├── index.html         # Punto de entrada de la aplicación web
-├── package.json       # Dependencias y scripts del proyecto (Node.js)
-├── package-lock.json  # Control de versiones exactas de dependencias
-├── vite.config.ts     # Configuración del empaquetador Vite
-└── readme.md          # Documentación general de la práctica
+Practica04/
+├── backups/      # Respaldo fuente de la base MySQL
+├── data/         # Metadatos del esquema usados por la aplicación
+├── docs/         # Aplicación publicada en GitHub Pages
+├── queries/      # Casos de prueba y consultas de verificación
+├── scripts/      # Scripts SQL de configuración y migración
+└── seeds/        # Datos de prueba de productos y categorías
 ```
 
----
+## Base de datos
 
-## 🛠️ Tecnologías Utilizadas
+El respaldo inicial está en `backups/240485_28.10.26.sql` y corresponde a MySQL 8.0. Los cambios de esquema y los escenarios de compra se documentarán como scripts SQL para poder aplicarlos y verificarlos en la base `db_test`.
 
-* **Base de Datos:** SQL (Consultas estructuradas, respaldos `.sql` y scripts de semillas).
-* **Frontend:** HTML5, TypeScript.
-* **Empaquetador y Build:** [Vite](https://vitejs.dev/).
-* **Despliegue & DevOps:** GitHub Pages, Python (scripting de metadatos).
-* **Control de Versiones:** Git & GitHub.
+Los casos de prueba contemplan registro de usuarios, carrito, órdenes, métodos y transacciones de pago, envíos, cancelaciones, devoluciones y reembolsos. Los datos de tarjetas son simulados; la aplicación debe guardar la referencia/token del método y sus últimos cuatro dígitos, no el número completo.
 
----
+## Aplicación local
 
-## 🚀 Instalación y Ejecución Local
+Requiere Node.js.
 
-Para ejecutar este proyecto de manera local en tu equipo, sigue estos pasos:
+```bash
+npm install
+npm run dev
+```
 
-1. **Clonar el repositorio:**
-   ```bash
-   git clone https://github.com/Erick-tech958/Practicas_BDN_240485.git
-   ```
+## Actualizar GitHub Pages
 
-2. **Navegar a la carpeta de la práctica:**
-   ```bash
-   cd Practicas_BDN_240485/Practica03
-   ```
+La aplicación usa `docs/` como raíz de Vite. Para generar la versión de publicación:
 
-3. **Instalar dependencias:**
-   ```bash
-   npm install
-   ```
+```bash
+npm run build
+```
 
-4. **Ejecutar el servidor de desarrollo:**
-   ```bash
-   npm run dev
-   ```
-
-5. Abre tu navegador e ingresa a la dirección indicada en la terminal (por defecto `http://localhost:5173`).
-
----
-
-## 🗄️ Gestión de la Base de Datos
-
-* **Respaldos:** Los archivos `.sql` generados se ubican en la carpeta `backups/`.
-* **Consultas:** Las peticiones SQL requeridas en la práctica están almacenadas en `queries/`.
-* **Semillas (Seeds):** Los archivos de carga de datos iniciales están en `seeds/`.
-
----
-
-## ⚙️ Compilación y Despliegue
-
-Para actualizar los archivos de producción desplegados en GitHub Pages:
-
-1. **Generar la compilación en la carpeta `docs/`:**
-   ```bash
-   npm run build
-   ```
-
-2. **Subir los cambios a GitHub:**
-   ```bash
-   git add .
-   git commit -m "Actualización de build para GitHub Pages"
-   git push origin master
-   ```
-
----
-
+Luego se deben publicar los cambios de `docs/` en la rama `Practica04` del repositorio. El sitio se sirve desde la carpeta `Practica04/` del proyecto de GitHub Pages.

@@ -39,10 +39,13 @@ GRANT SELECT, INSERT,  UPDATE ON db_test.tbd_products_categories TO 'support';
 GRANT EXECUTE ON PROCEDURE db_test.sp_soft_delete_user TO 'support'@'%';
 -- (agregado) tablas que faltaban para support
 GRANT SELECT, UPDATE ON db_test.tb_people TO 'support';
-GRANT SELECT ON db_test.tbb_orders TO 'support';
+GRANT SELECT ON db_test.tb_orders TO 'support';
 GRANT SELECT ON db_test.tb_payments TO 'support';
 GRANT SELECT ON db_test.tb_shipments TO 'support';
-GRANT SELECT, UPDATE ON db_test.tb_order_cancellations TO 'support';
+GRANT SELECT, UPDATE ON db_test.tb_cancellations TO 'support';
+GRANT SELECT, UPDATE ON db_test.tbd_cancellation_items TO 'support';
+GRANT SELECT, UPDATE ON db_test.tb_returns TO 'support';
+GRANT SELECT, UPDATE ON db_test.tbd_return_items TO 'support';
 GRANT SELECT, UPDATE ON db_test.tb_refunds TO 'support';
 
 -- SELLER
@@ -51,17 +54,19 @@ GRANT SELECT ON db_test.tbc_categories TO 'seller';
 -- (agregado) tablas que faltaban para seller
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_products_users_providers TO 'seller';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_products_categories TO 'seller';
-GRANT SELECT ON db_test.tbb_orders TO 'seller';
-GRANT SELECT, UPDATE ON db_test.tb_seller_orders TO 'seller';
+GRANT SELECT ON db_test.tb_orders TO 'seller';
 GRANT SELECT, UPDATE ON db_test.tb_buyer_orders TO 'seller';
 GRANT SELECT ON db_test.tbd_order_items TO 'seller';
 GRANT SELECT, INSERT, UPDATE ON db_test.tb_shipments TO 'seller';
-GRANT SELECT, UPDATE ON db_test.tb_order_cancellations TO 'seller';
+GRANT SELECT, UPDATE ON db_test.tb_cancellations TO 'seller';
+GRANT SELECT, UPDATE ON db_test.tbd_cancellation_items TO 'seller';
+GRANT SELECT ON db_test.tb_returns TO 'seller';
 GRANT SELECT ON db_test.tb_refunds TO 'seller';
 
 -- BUYER
 GRANT SELECT, INSERT, UPDATE ON db_test.tb_carts TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_carts_items TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tb_orders TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tb_buyer_orders TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_users_wishlist_products TO 'buyer';
 -- (agregado) tablas que faltaban para buyer
@@ -70,17 +75,22 @@ GRANT SELECT ON db_test.tbc_categories TO 'buyer';
 GRANT SELECT ON db_test.tbd_products_categories TO 'buyer';
 GRANT SELECT ON db_test.tbd_products_users_providers TO 'buyer';
 GRANT SELECT ON db_test.tbc_payment_methods_types TO 'buyer';
-GRANT SELECT, INSERT ON db_test.tbb_orders TO 'buyer';
-GRANT SELECT, INSERT ON db_test.tb_seller_orders TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tbd_order_items TO 'buyer';
-GRANT SELECT, INSERT ON db_test.tb_payments TO 'buyer';
-GRANT SELECT ON db_test.tb_payment_transactions TO 'buyer';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_payments TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tb_payment_transactions TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_user_payment_methods TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tb_user_addresses TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_address_components TO 'buyer';
 GRANT SELECT ON db_test.tb_shipments TO 'buyer';
-GRANT SELECT, INSERT ON db_test.tb_order_cancellations TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tb_cancellations TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tbd_cancellation_items TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tb_returns TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tbd_return_items TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tb_refunds TO 'buyer';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_coupon_redemptions TO 'buyer';
+GRANT SELECT ON db_test.tb_gift_coupons TO 'buyer';
+GRANT SELECT ON db_test.tb_pickup_points TO 'buyer';
+GRANT SELECT ON db_test.tb_replacements TO 'buyer';
 
 -- Common
 GRANT INSERT ON db_test.tb_people to 'user_not_registered';
