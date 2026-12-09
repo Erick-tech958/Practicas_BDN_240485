@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "python _build_metadata.py && python scripts/sync_gitpage_metadata.py && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {

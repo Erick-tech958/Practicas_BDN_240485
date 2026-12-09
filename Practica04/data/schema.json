@@ -1,8 +1,8 @@
 {
   "database": "db_test",
-  "source": "240485_27.10.26.sql",
-  "engine": "MySQL 8.0.36 / InnoDB",
-  "generated": "2026-11-06",
+  "source": "240485_28.10.26.sql + practica04_compras_migration.sql",
+  "engine": "MySQL 8.0 / InnoDB",
+  "generated": "2026-12-08",
   "tables": [
     {
       "name": "tb_buyer_orders",
@@ -45,10 +45,14 @@
           "default": null,
           "autoIncrement": false,
           "primaryKey": false,
-          "foreignKeys": [],
+          "foreignKeys": [
+            "fk_buyer_orders_order"
+          ],
           "unique": false,
           "checks": [],
-          "indexes": [],
+          "indexes": [
+            "idx_buyer_orders_order"
+          ],
           "enumValues": [],
           "technicalDomain": "INT UNSIGNED",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
@@ -57,7 +61,7 @@
             "composition": "Simple (inferido)",
             "storage": "Almacenado",
             "required": "Obligatorio",
-            "function": "Atributo no clave",
+            "function": "Clave foránea",
             "nature": "Cuantitativa",
             "confidence": "Inferida; validar según reglas de negocio"
           }
@@ -244,6 +248,13 @@
             "seller_ID"
           ],
           "unique": false
+        },
+        {
+          "name": "idx_buyer_orders_order",
+          "columns": [
+            "order_ID"
+          ],
+          "unique": false
         }
       ],
       "checks": [],
@@ -257,6 +268,18 @@
             "seller_ID"
           ],
           "targetTable": "tb_users",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_buyer_orders_order",
+          "columns": [
+            "order_ID"
+          ],
+          "targetTable": "tb_orders",
           "targetColumns": [
             "ID"
           ],
@@ -1741,12 +1764,13 @@
           "autoIncrement": false,
           "primaryKey": false,
           "foreignKeys": [
-            "fk_payments_buyer_orders"
+            "fk_payments_order_header"
           ],
           "unique": false,
           "checks": [],
           "indexes": [
-            "fk_payments_buyer_orders"
+            "fk_payments_buyer_orders",
+            "idx_payments_order"
           ],
           "enumValues": [],
           "technicalDomain": "INT UNSIGNED",
@@ -1817,7 +1841,7 @@
         },
         {
           "name": "payment_method",
-          "type": "ENUM('Card','SPEI','Transfer','Cash')",
+          "type": "ENUM('Card','SPEI','Transfer','Cash','Coupon')",
           "length": null,
           "precision": null,
           "scale": null,
@@ -1833,9 +1857,10 @@
             "Card",
             "SPEI",
             "Transfer",
-            "Cash"
+            "Cash",
+            "Coupon"
           ],
-          "technicalDomain": "ENUM('Card','SPEI','Transfer','Cash')",
+          "technicalDomain": "ENUM('Card','SPEI','Transfer','Cash','Coupon')",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
           "classification": {
             "values": "Monovalorado (inferido)",
@@ -2019,6 +2044,91 @@
             "nature": "Temporal",
             "confidence": "Inferida; validar según reglas de negocio"
           }
+        },
+        {
+          "name": "user_payment_method_ID",
+          "type": "BIGINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_payments_saved_method"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_payments_user_method"
+          ],
+          "enumValues": [],
+          "technicalDomain": "BIGINT UNSIGNED",
+          "functionalDomain": "Dominio funcional de la simulación de compra",
+          "classification": {
+            "values": "Monovalorado",
+            "composition": "Simple",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Declarado en la migración de Práctica 04"
+          }
+        },
+        {
+          "name": "installment_number",
+          "type": "TINYINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "TINYINT UNSIGNED",
+          "functionalDomain": "Dominio funcional de la simulación de compra",
+          "classification": {
+            "values": "Monovalorado",
+            "composition": "Simple",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Declarado en la migración de Práctica 04"
+          }
+        },
+        {
+          "name": "installment_count",
+          "type": "TINYINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "TINYINT UNSIGNED",
+          "functionalDomain": "Dominio funcional de la simulación de compra",
+          "classification": {
+            "values": "Monovalorado",
+            "composition": "Simple",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Declarado en la migración de Práctica 04"
+          }
         }
       ],
       "indexes": [
@@ -2036,6 +2146,20 @@
             "order_ID"
           ],
           "unique": false
+        },
+        {
+          "name": "idx_payments_order",
+          "columns": [
+            "order_ID"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_payments_user_method",
+          "columns": [
+            "user_payment_method_ID"
+          ],
+          "unique": false
         }
       ],
       "checks": [],
@@ -2044,11 +2168,23 @@
       ],
       "foreignKeys": [
         {
-          "name": "fk_payments_buyer_orders",
+          "name": "fk_payments_order_header",
           "columns": [
             "order_ID"
           ],
-          "targetTable": "tb_buyer_orders",
+          "targetTable": "tb_orders",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_payments_saved_method",
+          "columns": [
+            "user_payment_method_ID"
+          ],
+          "targetTable": "tbd_user_payment_methods",
           "targetColumns": [
             "ID"
           ],
@@ -2059,7 +2195,7 @@
       "rows": 0,
       "countStatus": "Cero filas declaradas en el bloque de datos",
       "entityType": "Fuerte",
-      "formalNotation": "tb_payments(ID, order_ID, amount, currency, payment_method, provider, provider_reference, payment_status, creation_date, paid_date, last_update)"
+      "formalNotation": "tb_payments(ID, order_ID, amount, currency, payment_method, provider, provider_reference, payment_status, creation_date, paid_date, last_update, user_payment_method_ID, installment_number, installment_count)"
     },
     {
       "name": "tb_people",
@@ -3847,7 +3983,7 @@
         },
         {
           "name": "shipment_status",
-          "type": "ENUM('Pending','Preparing','Shipped','InTransit','Delivered','Failed','Returned')",
+          "type": "ENUM('Pending','Preparing','Shipped','InTransit','ReadyForPickup','Delivered','Collected','Failed','Returned')",
           "length": null,
           "precision": null,
           "scale": null,
@@ -3864,11 +4000,13 @@
             "Preparing",
             "Shipped",
             "InTransit",
+            "ReadyForPickup",
             "Delivered",
+            "Collected",
             "Failed",
             "Returned"
           ],
-          "technicalDomain": "ENUM('Pending','Preparing','Shipped','InTransit','Delivered','Failed','Returned')",
+          "technicalDomain": "ENUM('Pending','Preparing','Shipped','InTransit','ReadyForPickup','Delivered','Collected','Failed','Returned')",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
           "classification": {
             "values": "Monovalorado (inferido)",
@@ -4041,6 +4179,37 @@
             "nature": "Temporal",
             "confidence": "Inferida; validar según reglas de negocio"
           }
+        },
+        {
+          "name": "pickup_point_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_shipments_pickup_point"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_shipments_pickup_point"
+          ],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional de la simulación de compra",
+          "classification": {
+            "values": "Monovalorado",
+            "composition": "Simple",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Declarado en la migración de Práctica 04"
+          }
         }
       ],
       "indexes": [
@@ -4063,6 +4232,13 @@
           "name": "idx_shipment_address",
           "columns": [
             "address_ID"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_shipments_pickup_point",
+          "columns": [
+            "pickup_point_ID"
           ],
           "unique": false
         }
@@ -4095,12 +4271,24 @@
           ],
           "onDelete": null,
           "onUpdate": null
+        },
+        {
+          "name": "fk_shipments_pickup_point",
+          "columns": [
+            "pickup_point_ID"
+          ],
+          "targetTable": "tb_pickup_points",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
         }
       ],
       "rows": 0,
       "countStatus": "Cero filas declaradas en el bloque de datos",
       "entityType": "Fuerte",
-      "formalNotation": "tb_shipments(ID, buyer_order_ID, address_ID, carrier, tracking_number, shipping_cost, shipment_status, shipped_date, estimated_delivery_date, delivered_date, status, creation_date, last_update)"
+      "formalNotation": "tb_shipments(ID, buyer_order_ID, address_ID, carrier, tracking_number, shipping_cost, shipment_status, shipped_date, estimated_delivery_date, delivered_date, status, creation_date, last_update, pickup_point_ID)"
     },
     {
       "name": "tb_user_addresses",
@@ -5765,7 +5953,7 @@
       "columns": [
         {
           "name": "cart_ID",
-          "type": "INT",
+          "type": "INT UNSIGNED",
           "length": null,
           "precision": null,
           "scale": null,
@@ -5773,26 +5961,28 @@
           "default": null,
           "autoIncrement": false,
           "primaryKey": true,
-          "foreignKeys": [],
+          "foreignKeys": [
+            "fk_cart_items_cart"
+          ],
           "unique": false,
           "checks": [],
           "indexes": [],
           "enumValues": [],
-          "technicalDomain": "INT",
+          "technicalDomain": "INT UNSIGNED",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
           "classification": {
             "values": "Monovalorado (inferido)",
             "composition": "Simple (inferido)",
             "storage": "Almacenado",
             "required": "Obligatorio",
-            "function": "Clave primaria",
+            "function": "Clave foránea",
             "nature": "Cuantitativa",
             "confidence": "Inferida; validar según reglas de negocio"
           }
         },
         {
           "name": "provider_ID",
-          "type": "INT",
+          "type": "INT UNSIGNED",
           "length": null,
           "precision": null,
           "scale": null,
@@ -5800,26 +5990,30 @@
           "default": null,
           "autoIncrement": false,
           "primaryKey": true,
-          "foreignKeys": [],
+          "foreignKeys": [
+            "fk_cart_items_offer"
+          ],
           "unique": false,
           "checks": [],
-          "indexes": [],
+          "indexes": [
+            "idx_cart_items_offer"
+          ],
           "enumValues": [],
-          "technicalDomain": "INT",
+          "technicalDomain": "INT UNSIGNED",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
           "classification": {
             "values": "Monovalorado (inferido)",
             "composition": "Simple (inferido)",
             "storage": "Almacenado",
             "required": "Obligatorio",
-            "function": "Clave primaria",
+            "function": "Clave foránea",
             "nature": "Cuantitativa",
             "confidence": "Inferida; validar según reglas de negocio"
           }
         },
         {
           "name": "product_ID",
-          "type": "INT",
+          "type": "INT UNSIGNED",
           "length": null,
           "precision": null,
           "scale": null,
@@ -5827,26 +6021,31 @@
           "default": null,
           "autoIncrement": false,
           "primaryKey": true,
-          "foreignKeys": [],
+          "foreignKeys": [
+            "fk_cart_items_product",
+            "fk_cart_items_offer"
+          ],
           "unique": false,
           "checks": [],
-          "indexes": [],
+          "indexes": [
+            "idx_cart_items_offer"
+          ],
           "enumValues": [],
-          "technicalDomain": "INT",
+          "technicalDomain": "INT UNSIGNED",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
           "classification": {
             "values": "Monovalorado (inferido)",
             "composition": "Simple (inferido)",
             "storage": "Almacenado",
             "required": "Obligatorio",
-            "function": "Clave primaria",
+            "function": "Clave foránea",
             "nature": "Cuantitativa",
             "confidence": "Inferida; validar según reglas de negocio"
           }
         },
         {
           "name": "quantity",
-          "type": "INT",
+          "type": "INT UNSIGNED",
           "length": null,
           "precision": null,
           "scale": null,
@@ -5856,10 +6055,15 @@
           "primaryKey": false,
           "foreignKeys": [],
           "unique": false,
-          "checks": [],
+          "checks": [
+            {
+              "name": "chk_cart_item_quantity",
+              "expression": "quantity > 0"
+            }
+          ],
           "indexes": [],
           "enumValues": [],
-          "technicalDomain": "INT",
+          "technicalDomain": "INT UNSIGNED",
           "functionalDomain": "Dominio funcional no especificado en el respaldo",
           "classification": {
             "values": "Monovalorado (inferido)",
@@ -5899,14 +6103,67 @@
           }
         }
       ],
-      "indexes": [],
-      "checks": [],
+      "indexes": [
+        {
+          "name": "idx_cart_items_offer",
+          "columns": [
+            "provider_ID",
+            "product_ID"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "chk_cart_item_quantity",
+          "expression": "quantity > 0"
+        }
+      ],
       "primaryKey": [
         "cart_ID",
         "provider_ID",
         "product_ID"
       ],
-      "foreignKeys": [],
+      "foreignKeys": [
+        {
+          "name": "fk_cart_items_cart",
+          "columns": [
+            "cart_ID"
+          ],
+          "targetTable": "tb_carts",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_cart_items_product",
+          "columns": [
+            "product_ID"
+          ],
+          "targetTable": "tb_products",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_cart_items_offer",
+          "columns": [
+            "provider_ID",
+            "product_ID"
+          ],
+          "targetTable": "tbd_products_users_providers",
+          "targetColumns": [
+            "user_ID",
+            "product_ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        }
+      ],
       "rows": 0,
       "countStatus": "Cero filas declaradas en el bloque de datos",
       "entityType": "Fuerte",
@@ -5984,7 +6241,9 @@
           "default": null,
           "autoIncrement": false,
           "primaryKey": false,
-          "foreignKeys": [],
+          "foreignKeys": [
+            "fk_order_items_product"
+          ],
           "unique": false,
           "checks": [],
           "indexes": [
@@ -5998,7 +6257,7 @@
             "composition": "Simple (inferido)",
             "storage": "Almacenado",
             "required": "Obligatorio",
-            "function": "Atributo no clave",
+            "function": "Clave foránea",
             "nature": "Cuantitativa",
             "confidence": "Inferida; validar según reglas de negocio"
           }
@@ -6042,7 +6301,12 @@
           "primaryKey": false,
           "foreignKeys": [],
           "unique": false,
-          "checks": [],
+          "checks": [
+            {
+              "name": "chk_order_items_quantity",
+              "expression": "quantity > 0"
+            }
+          ],
           "indexes": [],
           "enumValues": [],
           "technicalDomain": "INT UNSIGNED",
@@ -6137,6 +6401,38 @@
             "nature": "Temporal",
             "confidence": "Inferida; validar según reglas de negocio"
           }
+        },
+        {
+          "name": "cancelled_quantity",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "0",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [
+            {
+              "name": "chk_order_items_cancelled_quantity",
+              "expression": "cancelled_quantity <= quantity"
+            }
+          ],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional de la simulación de compra",
+          "classification": {
+            "values": "Monovalorado",
+            "composition": "Simple",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Declarado en la migración de Práctica 04"
+          }
         }
       ],
       "indexes": [
@@ -6155,7 +6451,16 @@
           "unique": false
         }
       ],
-      "checks": [],
+      "checks": [
+        {
+          "name": "chk_order_items_quantity",
+          "expression": "quantity > 0"
+        },
+        {
+          "name": "chk_order_items_cancelled_quantity",
+          "expression": "cancelled_quantity <= quantity"
+        }
+      ],
       "primaryKey": [
         "ID"
       ],
@@ -6171,12 +6476,24 @@
           ],
           "onDelete": null,
           "onUpdate": null
+        },
+        {
+          "name": "fk_order_items_product",
+          "columns": [
+            "product_offer_ID"
+          ],
+          "targetTable": "tb_products",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
         }
       ],
       "rows": 0,
       "countStatus": "Cero filas declaradas en el bloque de datos",
       "entityType": "Fuerte",
-      "formalNotation": "tbd_order_items(ID, seller_order_ID, product_offer_ID, product_name, quantity, unit_price, subtotal, creation_date)"
+      "formalNotation": "tbd_order_items(ID, seller_order_ID, product_offer_ID, product_name, quantity, unit_price, subtotal, creation_date, cancelled_quantity)"
     },
     {
       "name": "tbd_products_categories",
@@ -7500,6 +7817,1350 @@
       "countStatus": "Cero filas declaradas en el bloque de datos",
       "entityType": "Fuerte",
       "formalNotation": "tbd_users_wishlist_products(user_ID, product_ID, status, creation_date, last_update)"
+    },
+    {
+      "name": "tb_orders",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "name": "ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave primaria",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "user_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_orders_user"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_orders_user"
+          ],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "shipping_address_ID",
+          "type": "BIGINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_orders_address"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_orders_address"
+          ],
+          "enumValues": [],
+          "technicalDomain": "BIGINT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "fulfillment_method",
+          "type": "ENUM('HomeDelivery','PickupPoint')",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "'HomeDelivery'",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [
+            "HomeDelivery",
+            "PickupPoint"
+          ],
+          "technicalDomain": "ENUM('HomeDelivery','PickupPoint')",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "order_status",
+          "type": "ENUM('Pending','Paid','Processing','Fulfilled','PartiallyCancelled','Cancelled','PartiallyRefunded','Refunded')",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "'Pending'",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [
+            "Pending",
+            "Paid",
+            "Processing",
+            "Fulfilled",
+            "PartiallyCancelled",
+            "Cancelled",
+            "PartiallyRefunded",
+            "Refunded"
+          ],
+          "technicalDomain": "ENUM('Pending','Paid','Processing','Fulfilled','PartiallyCancelled','Cancelled','PartiallyRefunded','Refunded')",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "subtotal",
+          "type": "DECIMAL(12,2)",
+          "length": null,
+          "precision": 12,
+          "scale": 2,
+          "nullable": false,
+          "default": "0.00",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DECIMAL(12,2)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "shipping_cost",
+          "type": "DECIMAL(12,2)",
+          "length": null,
+          "precision": 12,
+          "scale": 2,
+          "nullable": false,
+          "default": "0.00",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DECIMAL(12,2)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "total_amount",
+          "type": "DECIMAL(12,2)",
+          "length": null,
+          "precision": 12,
+          "scale": 2,
+          "nullable": false,
+          "default": "0.00",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DECIMAL(12,2)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "creation_date",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "last_update",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": "NULL",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_orders_user",
+          "columns": [
+            "user_ID"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_orders_address",
+          "columns": [
+            "shipping_address_ID"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [],
+      "primaryKey": [
+        "ID"
+      ],
+      "foreignKeys": [
+        {
+          "name": "fk_orders_user",
+          "columns": [
+            "user_ID"
+          ],
+          "targetTable": "tb_users",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_orders_address",
+          "columns": [
+            "shipping_address_ID"
+          ],
+          "targetTable": "tb_user_addresses",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        }
+      ],
+      "rows": 0,
+      "countStatus": "Cero filas declaradas en el bloque de datos",
+      "entityType": "Fuerte",
+      "formalNotation": "tb_orders(ID, user_ID, shipping_address_ID, fulfillment_method, order_status, subtotal, shipping_cost, total_amount, creation_date, last_update)"
+    },
+    {
+      "name": "tb_pickup_points",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "name": "ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave primaria",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(120)",
+          "length": 120,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "VARCHAR(120)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "address_text",
+          "type": "VARCHAR(500)",
+          "length": 500,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "VARCHAR(500)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "status",
+          "type": "BIT(1)",
+          "length": 1,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "b'1'",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "BIT(1)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "creation_date",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        }
+      ],
+      "indexes": [],
+      "checks": [],
+      "primaryKey": [
+        "ID"
+      ],
+      "foreignKeys": [],
+      "rows": 0,
+      "countStatus": "Cero filas declaradas en el bloque de datos",
+      "entityType": "Fuerte",
+      "formalNotation": "tb_pickup_points(ID, name, address_text, status, creation_date)"
+    },
+    {
+      "name": "tb_gift_coupons",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "name": "ID",
+          "type": "BIGINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "BIGINT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave primaria",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "coupon_code",
+          "type": "VARCHAR(40)",
+          "length": 40,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": true,
+          "checks": [],
+          "indexes": [
+            "uk_gift_coupon_code"
+          ],
+          "enumValues": [],
+          "technicalDomain": "VARCHAR(40)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "initial_amount",
+          "type": "DECIMAL(12,2)",
+          "length": null,
+          "precision": 12,
+          "scale": 2,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DECIMAL(12,2)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "remaining_amount",
+          "type": "DECIMAL(12,2)",
+          "length": null,
+          "precision": 12,
+          "scale": 2,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DECIMAL(12,2)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "coupon_status",
+          "type": "ENUM('Available','Reserved','Redeemed','Expired','Disabled')",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "'Available'",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [
+            "Available",
+            "Reserved",
+            "Redeemed",
+            "Expired",
+            "Disabled"
+          ],
+          "technicalDomain": "ENUM('Available','Reserved','Redeemed','Expired','Disabled')",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "expiration_date",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "creation_date",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "last_update",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": "NULL",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uk_gift_coupon_code",
+          "columns": [
+            "coupon_code"
+          ],
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "primaryKey": [
+        "ID"
+      ],
+      "foreignKeys": [],
+      "rows": 0,
+      "countStatus": "Cero filas declaradas en el bloque de datos",
+      "entityType": "Fuerte",
+      "formalNotation": "tb_gift_coupons(ID, coupon_code, initial_amount, remaining_amount, coupon_status, expiration_date, creation_date, last_update)"
+    },
+    {
+      "name": "tb_coupon_redemptions",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "name": "ID",
+          "type": "BIGINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "BIGINT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave primaria",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "coupon_ID",
+          "type": "BIGINT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_coupon_redemptions_coupon"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "BIGINT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "order_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_coupon_redemptions_order"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_coupon_redemptions_order"
+          ],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "user_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_coupon_redemptions_user"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "amount",
+          "type": "DECIMAL(12,2)",
+          "length": null,
+          "precision": 12,
+          "scale": 2,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DECIMAL(12,2)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "redemption_status",
+          "type": "ENUM('Reserved','Redeemed','Released')",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "'Reserved'",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [
+            "Reserved",
+            "Redeemed",
+            "Released"
+          ],
+          "technicalDomain": "ENUM('Reserved','Redeemed','Released')",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "creation_date",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "last_update",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": "NULL",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_coupon_redemptions_order",
+          "columns": [
+            "order_ID"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [],
+      "primaryKey": [
+        "ID"
+      ],
+      "foreignKeys": [
+        {
+          "name": "fk_coupon_redemptions_coupon",
+          "columns": [
+            "coupon_ID"
+          ],
+          "targetTable": "tb_gift_coupons",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_coupon_redemptions_order",
+          "columns": [
+            "order_ID"
+          ],
+          "targetTable": "tb_orders",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_coupon_redemptions_user",
+          "columns": [
+            "user_ID"
+          ],
+          "targetTable": "tb_users",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        }
+      ],
+      "rows": 0,
+      "countStatus": "Cero filas declaradas en el bloque de datos",
+      "entityType": "Fuerte",
+      "formalNotation": "tb_coupon_redemptions(ID, coupon_ID, order_ID, user_ID, amount, redemption_status, creation_date, last_update)"
+    },
+    {
+      "name": "tb_replacements",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "name": "ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": true,
+          "primaryKey": true,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave primaria",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "return_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_replacements_return"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_replacements_return"
+          ],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "order_item_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_replacements_order_item"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_replacements_order_item"
+          ],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "replacement_status",
+          "type": "ENUM('Requested','Approved','Preparing','Shipped','Delivered','Cancelled')",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "'Requested'",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [
+            "Requested",
+            "Approved",
+            "Preparing",
+            "Shipped",
+            "Delivered",
+            "Cancelled"
+          ],
+          "technicalDomain": "ENUM('Requested','Approved','Preparing','Shipped','Delivered','Cancelled')",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "shipment_ID",
+          "type": "INT UNSIGNED",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [
+            "fk_replacements_shipment"
+          ],
+          "unique": false,
+          "checks": [],
+          "indexes": [
+            "idx_replacements_shipment"
+          ],
+          "enumValues": [],
+          "technicalDomain": "INT UNSIGNED",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Clave foránea",
+            "nature": "Cuantitativa",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "notes",
+          "type": "VARCHAR(500)",
+          "length": 500,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": null,
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "VARCHAR(500)",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Cualitativa nominal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "creation_date",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Obligatorio",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        },
+        {
+          "name": "last_update",
+          "type": "DATETIME",
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "nullable": true,
+          "default": "NULL",
+          "autoIncrement": false,
+          "primaryKey": false,
+          "foreignKeys": [],
+          "unique": false,
+          "checks": [],
+          "indexes": [],
+          "enumValues": [],
+          "technicalDomain": "DATETIME",
+          "functionalDomain": "Dominio funcional no especificado en el respaldo",
+          "classification": {
+            "values": "Monovalorado (inferido)",
+            "composition": "Simple (inferido)",
+            "storage": "Almacenado",
+            "required": "Opcional",
+            "function": "Atributo no clave",
+            "nature": "Temporal",
+            "confidence": "Inferida; validar según reglas de negocio"
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_replacements_return",
+          "columns": [
+            "return_ID"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_replacements_order_item",
+          "columns": [
+            "order_item_ID"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_replacements_shipment",
+          "columns": [
+            "shipment_ID"
+          ],
+          "unique": false
+        }
+      ],
+      "checks": [],
+      "primaryKey": [
+        "ID"
+      ],
+      "foreignKeys": [
+        {
+          "name": "fk_replacements_return",
+          "columns": [
+            "return_ID"
+          ],
+          "targetTable": "tb_returns",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_replacements_order_item",
+          "columns": [
+            "order_item_ID"
+          ],
+          "targetTable": "tbd_order_items",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        },
+        {
+          "name": "fk_replacements_shipment",
+          "columns": [
+            "shipment_ID"
+          ],
+          "targetTable": "tb_shipments",
+          "targetColumns": [
+            "ID"
+          ],
+          "onDelete": null,
+          "onUpdate": null
+        }
+      ],
+      "rows": 0,
+      "countStatus": "Cero filas declaradas en el bloque de datos",
+      "entityType": "Fuerte",
+      "formalNotation": "tb_replacements(ID, return_ID, order_item_ID, replacement_status, shipment_ID, notes, creation_date, last_update)"
     }
   ],
   "relations": [
@@ -7510,6 +9171,22 @@
         "seller_ID"
       ],
       "toTable": "tb_users",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_buyer_orders_order",
+      "fromTable": "tb_buyer_orders",
+      "fromColumns": [
+        "order_ID"
+      ],
+      "toTable": "tb_orders",
       "toColumns": [
         "ID"
       ],
@@ -7616,12 +9293,28 @@
       "type": "No identificadora"
     },
     {
-      "name": "fk_payments_buyer_orders",
+      "name": "fk_payments_order_header",
       "fromTable": "tb_payments",
       "fromColumns": [
         "order_ID"
       ],
-      "toTable": "tb_buyer_orders",
+      "toTable": "tb_orders",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_payments_saved_method",
+      "fromTable": "tb_payments",
+      "fromColumns": [
+        "user_payment_method_ID"
+      ],
+      "toTable": "tbd_user_payment_methods",
       "toColumns": [
         "ID"
       ],
@@ -7776,6 +9469,22 @@
       "type": "No identificadora"
     },
     {
+      "name": "fk_shipments_pickup_point",
+      "fromTable": "tb_shipments",
+      "fromColumns": [
+        "pickup_point_ID"
+      ],
+      "toTable": "tb_pickup_points",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
       "name": "fk_addresses_user",
       "fromTable": "tb_user_addresses",
       "fromColumns": [
@@ -7874,12 +9583,78 @@
       "type": "No identificadora"
     },
     {
+      "name": "fk_cart_items_cart",
+      "fromTable": "tbd_carts_items",
+      "fromColumns": [
+        "cart_ID"
+      ],
+      "toTable": "tb_carts",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "Identificadora"
+    },
+    {
+      "name": "fk_cart_items_product",
+      "fromTable": "tbd_carts_items",
+      "fromColumns": [
+        "product_ID"
+      ],
+      "toTable": "tb_products",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "Identificadora"
+    },
+    {
+      "name": "fk_cart_items_offer",
+      "fromTable": "tbd_carts_items",
+      "fromColumns": [
+        "provider_ID",
+        "product_ID"
+      ],
+      "toTable": "tbd_products_users_providers",
+      "toColumns": [
+        "user_ID",
+        "product_ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "Identificadora"
+    },
+    {
       "name": "tbd_order_items_ibfk_1",
       "fromTable": "tbd_order_items",
       "fromColumns": [
         "seller_order_ID"
       ],
       "toTable": "tb_buyer_orders",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_order_items_product",
+      "fromTable": "tbd_order_items",
+      "fromColumns": [
+        "product_offer_ID"
+      ],
+      "toTable": "tb_products",
       "toColumns": [
         "ID"
       ],
@@ -8016,6 +9791,134 @@
       "onUpdate": null,
       "cardinality": "1:N (destino a origen; FK no única)",
       "type": "No identificadora"
+    },
+    {
+      "name": "fk_orders_user",
+      "fromTable": "tb_orders",
+      "fromColumns": [
+        "user_ID"
+      ],
+      "toTable": "tb_users",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_orders_address",
+      "fromTable": "tb_orders",
+      "fromColumns": [
+        "shipping_address_ID"
+      ],
+      "toTable": "tb_user_addresses",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_coupon_redemptions_coupon",
+      "fromTable": "tb_coupon_redemptions",
+      "fromColumns": [
+        "coupon_ID"
+      ],
+      "toTable": "tb_gift_coupons",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_coupon_redemptions_order",
+      "fromTable": "tb_coupon_redemptions",
+      "fromColumns": [
+        "order_ID"
+      ],
+      "toTable": "tb_orders",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_coupon_redemptions_user",
+      "fromTable": "tb_coupon_redemptions",
+      "fromColumns": [
+        "user_ID"
+      ],
+      "toTable": "tb_users",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_replacements_return",
+      "fromTable": "tb_replacements",
+      "fromColumns": [
+        "return_ID"
+      ],
+      "toTable": "tb_returns",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_replacements_order_item",
+      "fromTable": "tb_replacements",
+      "fromColumns": [
+        "order_item_ID"
+      ],
+      "toTable": "tbd_order_items",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
+    },
+    {
+      "name": "fk_replacements_shipment",
+      "fromTable": "tb_replacements",
+      "fromColumns": [
+        "shipment_ID"
+      ],
+      "toTable": "tb_shipments",
+      "toColumns": [
+        "ID"
+      ],
+      "explicit": true,
+      "onDelete": null,
+      "onUpdate": null,
+      "cardinality": "1:N (destino a origen; FK no única)",
+      "type": "No identificadora"
     }
   ],
   "objects": {
@@ -8126,7 +10029,8 @@
     "procedures": [
       "sp_generar_usuarios_masivos",
       "sp_register_user",
-      "sp_soft_delete_user"
+      "sp_soft_delete_user",
+      "sp_create_order_from_cart"
     ],
     "functions": [
       "fn_apellido_prueba",
@@ -8136,21 +10040,21 @@
     ]
   },
   "counts": {
-    "tables": 25,
-    "columns": 226,
-    "primaryKeys": 25,
-    "foreignKeys": 32,
-    "indexes": 65,
+    "tables": 30,
+    "columns": 270,
+    "primaryKeys": 30,
+    "foreignKeys": 47,
+    "indexes": 82,
     "views": 28,
     "triggers": 72,
-    "procedures": 3,
+    "procedures": 4,
     "functions": 4,
     "verifiedRows": 116522
   },
   "notes": [
-    "Conteo por tabla obtenido contando las tuplas INSERT en el bloque de datos del dump; el SQL no se ejecut?.",
-    "Las tablas sin INSERT expl?cito dentro de su bloque de datos se reportan con cero filas en el respaldo.",
+    "El esquema documentado combina el respaldo base con la migraci?n SQL de Pr?ctica 04; la migraci?n no se ejecut? en un servidor MySQL.",
+    "Los conteos de filas corresponden al respaldo base; las tablas nuevas de la migraci?n comienzan vac?as.",
     "Descripciones funcionales y algunas clasificaciones conceptuales son inferencias de los nombres y tipos.",
-    "No se detectaron relaciones inferidas automáticamente; el diagrama muestra solo claves foráneas declaradas."
+    "El diagrama muestra ?nicamente claves for?neas declaradas en el respaldo o en la migraci?n."
   ]
 }

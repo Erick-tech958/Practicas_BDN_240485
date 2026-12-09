@@ -23,6 +23,7 @@ CREATE ROLE IF NOT EXISTS 'superadmin';
 CREATE ROLE IF NOT EXISTS 'admin';
 CREATE ROLE IF NOT EXISTS 'seller';
 CREATE ROLE IF NOT EXISTS 'buyer';
+CREATE ROLE IF NOT EXISTS 'order_processor';
 CREATE ROLE IF NOT EXISTS 'support';
 CREATE ROLE IF NOT EXISTS 'common';
 CREATE ROLE IF NOT EXISTS 'user_not_registered';
@@ -67,6 +68,7 @@ GRANT SELECT ON db_test.tb_refunds TO 'seller';
 GRANT SELECT, INSERT, UPDATE ON db_test.tb_carts TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_carts_items TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tb_orders TO 'buyer';
+GRANT EXECUTE ON PROCEDURE db_test.sp_create_order_from_cart TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tb_buyer_orders TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_users_wishlist_products TO 'buyer';
 -- (agregado) tablas que faltaban para buyer
@@ -76,7 +78,7 @@ GRANT SELECT ON db_test.tbd_products_categories TO 'buyer';
 GRANT SELECT ON db_test.tbd_products_users_providers TO 'buyer';
 GRANT SELECT ON db_test.tbc_payment_methods_types TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tbd_order_items TO 'buyer';
-GRANT SELECT, INSERT, UPDATE ON db_test.tb_payments TO 'buyer';
+GRANT SELECT, INSERT ON db_test.tb_payments TO 'buyer';
 GRANT SELECT, INSERT ON db_test.tb_payment_transactions TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tbd_user_payment_methods TO 'buyer';
 GRANT SELECT, INSERT, UPDATE ON db_test.tb_user_addresses TO 'buyer';
@@ -92,10 +94,29 @@ GRANT SELECT ON db_test.tb_gift_coupons TO 'buyer';
 GRANT SELECT ON db_test.tb_pickup_points TO 'buyer';
 GRANT SELECT ON db_test.tb_replacements TO 'buyer';
 
+-- Procesamiento interno posterior a la captura del pago.
+GRANT SELECT, UPDATE ON db_test.tb_products TO 'order_processor';
+GRANT SELECT, UPDATE ON db_test.tb_orders TO 'order_processor';
+GRANT SELECT, UPDATE ON db_test.tb_buyer_orders TO 'order_processor';
+GRANT SELECT, UPDATE ON db_test.tb_carts TO 'order_processor';
+GRANT SELECT, UPDATE ON db_test.tb_payments TO 'order_processor';
+GRANT SELECT, INSERT ON db_test.tb_payment_transactions TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_shipments TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_pickup_points TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_returns TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tbd_return_items TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_cancellations TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tbd_cancellation_items TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_refunds TO 'order_processor';
+GRANT SELECT, UPDATE ON db_test.tbd_order_items TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_coupon_redemptions TO 'order_processor';
+GRANT SELECT, UPDATE ON db_test.tb_gift_coupons TO 'order_processor';
+GRANT SELECT, INSERT, UPDATE ON db_test.tb_replacements TO 'order_processor';
+
 -- Common
 GRANT INSERT ON db_test.tb_people to 'user_not_registered';
 GRANT INSERT ON db_test.tb_users to 'user_not_registered';
-GRANT INSERT ON db_test.tbd_users_wishlist_products to 'user_not_registered'
+GRANT INSERT ON db_test.tbd_users_wishlist_products to 'user_not_registered';
 
 
 -- 5. ASIGNACION DE ROLES A LOS USUARIOS
@@ -104,8 +125,8 @@ GRANT 'admin' TO 'marco.ramirez'@'%';
 GRANT 'support' TO 'luis.cazarez'@'%';
 GRANT 'seller' TO 'jose.castillo'@'%';
 GRANT 'seller' TO 'aylin.esteban'@'%';
-GRANT 'user_not_registered','common', 'buyer' TO 'app_web'@'%';
-GRANT 'user_not_registered','common', 'buyer' TO 'app_movil'@'%';
+GRANT 'user_not_registered','common', 'buyer', 'order_processor' TO 'app_web'@'%';
+GRANT 'user_not_registered','common', 'buyer', 'order_processor' TO 'app_movil'@'%';
 
 -- 6. ACTIVACION AUTOMATICA DE ROLES PARA TODOS LOS USUARIOS (CRITICO)
 SET DEFAULT ROLE 'superadmin' TO 'uriel.perez'@'%';

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Casos de prueba de compra de la Práctica 04 de Bases de Datos">
+  <title>Práctica 04 · Casos de compra</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131d;--panel:#191e2c;--line:#2b3347;--text:#f2f4fb;--muted:#a5aec3;--accent:#a5b4fc;--green:#8ce0c0;--amber:#ffd68a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#252c4c 0,transparent 46%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(1080px,calc(100% - 36px));margin:auto;padding:52px 0 76px}a{color:var(--accent)}.top{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:35px}.top a{border:1px solid var(--line);border-radius:10px;padding:9px 13px;text-decoration:none}
+    .eyebrow{text-transform:uppercase;letter-spacing:.14em;color:var(--accent);font-size:.75rem;font-weight:700}h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;letter-spacing:-.04em;margin:.45rem 0 1rem}h2{font-size:1.45rem;margin:.15rem 0 .6rem}.intro{max-width:730px;color:var(--muted);font-size:1.08rem;margin-bottom:30px}
+    .notice{background:#20283b;border:1px solid #394866;border-radius:14px;padding:16px 18px;color:#d9e0f1;margin:24px 0 34px}.notice b{color:var(--amber)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.case{background:linear-gradient(145deg,#1b2131,#171b27);border:1px solid var(--line);border-radius:18px;padding:22px}.case:first-child{grid-column:1/-1}.casehead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.n{height:36px;min-width:36px;border:1px solid #55618f;color:var(--accent);display:grid;place-items:center;border-radius:11px;font-weight:800}.tag{font-size:.73rem;text-transform:uppercase;letter-spacing:.09em;color:var(--green);margin-left:auto}.case p{color:var(--muted);margin:.5rem 0}.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:15px}.step{background:#111520;border:1px solid #252c3d;border-radius:10px;padding:10px 12px;font-size:.88rem}.step b{display:block;color:#dce2f6;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}.full{grid-column:1/-1}.footer{margin-top:36px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:.9rem}.footer code{color:#d3d9ec}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.case:first-child{grid-column:auto}.top{align-items:flex-start;flex-direction:column}.tag{display:none}}
+  </style>
+</head>
+<body>
+<main>
+  <nav class="top" aria-label="Navegación"><span class="eyebrow">Bases de Datos · Práctica 04</span><a href="./index.html">← Volver al diccionario EER</a></nav>
+  <header>
+    <div class="eyebrow">Procesos de simulación de compra</div>
+    <h1>Casos de prueba</h1>
+    <p class="intro">Flujos previstos para validar registro, inventario, órdenes, pagos, entrega y atención posterior a la compra. Cada caso crea un solo carrito; los artículos y cantidades cambian según el escenario.</p>
+  </header>
+  <aside class="notice"><b>Estado del proyecto:</b> los escenarios documentan los requisitos recibidos. La migración SQL agrega el encabezado de orden, pagos a plazos, puntos de recolección, cupones y reenvíos. Los datos bancarios son simulados y se representan mediante referencia/token y últimos cuatro dígitos. El respaldo contiene 15,007 productos y 10,237 usuarios; la tabla de ofertas vendedor-producto está vacía y el script de preparación asigna las ofertas al vendedor de prueba. El CSV de semillas contiene otros 5,000 productos.</aside>
+  <section class="grid" aria-label="Escenarios">
+    <article class="case">
+      <div class="casehead"><span class="n">01</span><h2>Compra exitosa sin modificaciones</h2><span class="tag">Compra y entrega</span></div>
+      <p>Un usuario nuevo se registra desde App Web o App Móvil como <code>user_not_registered</code>. Agrega cinco productos distintos con cantidades distintas de 1 a 5 al único carrito.</p>
+      <div class="flow"><div class="step"><b>Registro</b>Datos personales y cuenta</div><div class="step"><b>Carrito</b>5 productos · cantidades 1–5</div><div class="step"><b>Envío</b>Registra domicilio</div><div class="step"><b>Pago</b>Tarjeta de débito simulada de 16 dígitos · un pago</div><div class="step"><b>Autorización</b>Activar rol <code>buyer</code>; guardar transacción autorizada</div><div class="step"><b>Cierre</b>Orden atendida y producto entregado en casa</div></div>
+    </article>
+    <article class="case">
+      <div class="casehead"><span class="n">02</span><h2>Reclamación y reenvío</h2><span class="tag">Pago a plazos</span></div>
+      <p>Usuario existente; diez productos aleatorios con cantidades de 1 a 5. Usa una dirección distinta a su hogar y tarjeta de crédito simulada de 16 dígitos.</p>
+      <div class="flow"><div class="step"><b>Pago</b>6 mensualidades; 5 autorizadas y la última rechazada por límite de crédito</div><div class="step"><b>Entrega</b>La orden se marca atendida y se entrega en el domicilio de trabajo registrado, aunque el texto final menciona casa</div><div class="step"><b>Reclamación</b>Un producto llegó dañado</div><div class="step"><b>Resolución</b>Registrar devolución y enviar reemplazo en buen estado</div></div>
+    </article>
+    <article class="case">
+      <div class="casehead"><span class="n">03</span><h2>Cancelación y reembolso parcial</h2><span class="tag">Ajuste de orden</span></div>
+      <p>Usuario existente; tres productos de una misma categoría, cantidades de 1 a 10. Usa domicilio guardado con etiqueta «Casa Papás» y una tarjeta digital Spin simulada de 16 dígitos.</p>
+      <div class="flow"><div class="step"><b>Pago</b>El método indicado es tarjeta digital Spin, pero el paso de pago dice efectivo; la simulación conserva el pago en efectivo</div><div class="step"><b>Cancelación</b>Cancelar un producto del pedido</div><div class="step"><b>Ajuste</b>Actualizar la orden y reembolsar los artículos cancelados</div><div class="step"><b>Entrega</b>Enviar y recibir los productos restantes</div></div>
+    </article>
+    <article class="case">
+      <div class="casehead"><span class="n">04</span><h2>Recolección con un proveedor</h2><span class="tag">Punto de entrega</span></div>
+      <p>Usuario existente; tres productos del mismo proveedor, cantidades de 1 a 3. Usa su domicilio habitual, pero el pedido se redirige al punto de recolección al no encontrar quién lo reciba.</p>
+      <div class="flow"><div class="step"><b>Pago</b>SPEI simulado con cuenta de 16 dígitos. El paso posterior dice efectivo; la simulación conserva SPEI</div><div class="step"><b>Envío</b>Marcar intento de entrega fallido y disponibilidad en punto</div><div class="step"><b>Recepción</b>El cliente recoge el pedido en el punto asignado</div></div>
+    </article>
+    <article class="case">
+      <div class="casehead"><span class="n">05</span><h2>Compra fallida por inventario</h2><span class="tag">Reasignación de cupón</span></div>
+      <p>Usuario existente; un producto de un proveedor, cantidad entre 1 y 5. Paga con cupón de regalo.</p>
+      <div class="flow"><div class="step"><b>Validación</b>El inventario no alcanza para surtir</div><div class="step"><b>Resultado</b>Orden cancelada y marcada no atendida</div><div class="step"><b>Compensación</b>Liberar y reasignar el cupón utilizado</div></div>
+    </article>
+  </section>
+  <footer class="footer">
+    <p><b>Scripts:</b> <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/scripts/practica04_compras_migration.sql">migración del esquema</a> · <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/scripts/seed_products_provider.sql">asignación de proveedor a productos</a>.</p>
+    <p><b>Consultas de los casos:</b>
+      <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/queries/caso_prueba_1_compra_exitosa.sql">Caso 1</a> ·
+      <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/queries/caso_prueba_2_reclamacion_reenvio.sql">Caso 2</a> ·
+      <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/queries/caso_prueba_3_cancelacion_reembolso_parcial.sql">Caso 3</a> ·
+      <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/queries/caso_prueba_4_recoleccion_proveedor.sql">Caso 4</a> ·
+      <a href="https://github.com/Erick-tech958/Practicas_BDN_240485/blob/Practica04/Practica04/queries/caso_prueba_5_fallo_inventario_cupon.sql">Caso 5</a>.</p>
+    <p>El respaldo base trae 15,007 filas de productos y 10,237 usuarios, y no trae ofertas vendedor-producto cargadas. La semilla CSV contiene 5,000 productos.</p>
+  </footer>
+</main>
+</body>
+</html>
