@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "python _build_metadata.py && python scripts/sync_gitpage_metadata.py && vite build",
+    "publish-pages": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish_gitpage.ps1",
     "preview": "vite preview"
   },
   "devDependencies": {

@@ -112,6 +112,8 @@ for page in (ROOT / "docs" / "index.html", ROOT / "index.html"):
         text = text[:current_procedures.start(1)] + proc_text + text[current_procedures.end(1):]
     text = text.replace('NF="240485_27.10.26.sql"', 'NF="240485_28.10.26.sql + migración Practica04"')
     text = text.replace('DF="2026-11-09"', 'DF=' + json.dumps(schema["generated"]))
+    text = text.replace('</title>  <script', '</title><script')
+    text = "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
     page.write_text(text, encoding="utf-8")
     print(f"actualizado {page.relative_to(ROOT)}: {len(tables)} tablas, {len(relationships)} relaciones")
 

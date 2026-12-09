@@ -62,4 +62,10 @@ Para compilar la publicación:
 npm run build
 ```
 
-El build genera ambas páginas en `dist/`. Los archivos estáticos publicados en la rama `Practica04` son `index.html` y `casos-de-prueba.html` dentro de esta carpeta.
+El build genera ambas páginas en `dist/`. Para copiar la publicación a `docs/Practica04/` en la raíz del repositorio —la carpeta que sirve GitHub Pages— y dejarla disponible en el enlace de arriba, ejecutar:
+
+```bash
+npm run publish-pages
+```
+
+Este comando conserva la portada que ya existe en `docs/index.html` y publica Practica04 en su propia ruta, junto con la página `casos-de-prueba.html`.
