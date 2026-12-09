@@ -32,7 +32,7 @@ def count_dump_rows(sql):
     return counts
 row_counts=count_dump_rows(src)
 tables={}
-for m in re.finditer(r'CREATE TABLE\s+`?([^`\s]+)`?\s*\((.*?)\)\s*ENGINE\s*=\s*([^;]+);',ddl,re.I|re.S):
+for m in re.finditer(r'CREATE TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([^`\s]+)`?\s*\((.*?)\)\s*ENGINE\s*=\s*([^;]+);',ddl,re.I|re.S):
     name,body,engine=m.group(1),m.group(2),m.group(3)
     t={'name':name,'engine':engine.split()[0],'columns':[],'indexes':[],'checks':[],'primaryKey':[],'foreignKeys':[],'rows':None,'countStatus':'Conteo no disponible en el respaldo','entityType':'Fuerte'}
     for raw in body.splitlines():

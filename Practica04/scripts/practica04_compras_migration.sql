@@ -49,6 +49,86 @@ CREATE TABLE tb_orders (
     CONSTRAINT chk_orders_amounts CHECK (subtotal >= 0 AND shipping_cost >= 0 AND total_amount >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+/*
+El respaldo incluye triggers de auditoría que escriben en estas tablas, pero
+no incluye las tablas destino. Se reconstruyen aquí para que los triggers
+existentes sigan funcionando durante altas/actualizaciones de compra.
+Los valores de auditoría se conservan como texto para guardar las imágenes
+anteriores y nuevas de cada campo sin alterar el modelo operativo.
+*/
+CREATE TABLE IF NOT EXISTS w_trazabilidad_buyer_orders (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    buyer_order_ID TEXT NULL, accion TEXT NULL,
+    order_ID TEXT NULL, seller_ID TEXT NULL,
+    subtotal_anterior TEXT NULL, subtotal_nuevo TEXT NULL,
+    shipping_cost_anterior TEXT NULL, shipping_cost_nuevo TEXT NULL,
+    fulfillment_status_anterior TEXT NULL, fulfillment_status_nuevo TEXT NULL,
+    usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS w_trazabilidad_carts (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    cart_ID TEXT NULL, accion TEXT NULL,
+    user_ID TEXT NULL, status_anterior TEXT NULL,
+    status_nuevo TEXT NULL, usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS w_trazabilidad_carts_items (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    cart_ID TEXT NULL, provider_ID TEXT NULL,
+    product_ID TEXT NULL, accion TEXT NULL,
+    quantity_anterior TEXT NULL, quantity_nueva TEXT NULL,
+    usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS w_trazabilidad_order_items (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    order_item_ID TEXT NULL, accion TEXT NULL,
+    seller_order_ID TEXT NULL, product_offer_ID TEXT NULL,
+    product_name_anterior TEXT NULL, product_name_nuevo TEXT NULL,
+    quantity_anterior TEXT NULL, quantity_nueva TEXT NULL,
+    unit_price_anterior TEXT NULL, unit_price_nuevo TEXT NULL,
+    subtotal_anterior TEXT NULL, subtotal_nuevo TEXT NULL,
+    usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS w_trazabilidad_payment_methods_types (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    payment_method_type_ID TEXT NULL, accion TEXT NULL,
+    code_anterior TEXT NULL, code_nuevo TEXT NULL,
+    description_anterior TEXT NULL, description_nueva TEXT NULL,
+    status_anterior TEXT NULL, status_nuevo TEXT NULL,
+    usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS w_trazabilidad_user_payment_methods (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_payment_method_ID TEXT NULL, accion TEXT NULL,
+    user_ID TEXT NULL, payment_method_type_ID TEXT NULL,
+    provider_anterior TEXT NULL, provider_nuevo TEXT NULL,
+    provider_method_ref_anterior TEXT NULL,
+    provider_method_ref_nuevo TEXT NULL,
+    label_anterior TEXT NULL, label_nuevo TEXT NULL,
+    last_four_anterior TEXT NULL, last_four_nuevo TEXT NULL,
+    is_default_anterior TEXT NULL, is_default_nuevo TEXT NULL,
+    status_anterior TEXT NULL, status_nuevo TEXT NULL,
+    usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS w_trazabilidad_users_wishlist_products (
+    audit_ID BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_ID TEXT NULL, product_ID TEXT NULL,
+    accion TEXT NULL, status_anterior TEXT NULL,
+    status_nuevo TEXT NULL, usuario TEXT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 INSERT IGNORE INTO tbc_payment_methods_types (code, description) VALUES
     ('DEBIT_CARD', 'Tarjeta de débito simulada para pruebas'),
     ('CREDIT_CARD', 'Tarjeta de crédito simulada para pruebas'),
@@ -160,14 +240,14 @@ CREATE PROCEDURE sp_create_order_from_cart(
     IN p_fulfillment_method VARCHAR(20),
     OUT p_order_ID INT UNSIGNED
 )
-SQL SECURITY INVOKER
+SQL SECURITY DEFINER
 BEGIN
     DECLARE v_item_count INT DEFAULT 0;
     DECLARE v_valid_count INT DEFAULT 0;
     DECLARE v_subtotal DECIMAL(12,2) DEFAULT 0.00;
 
     SELECT COUNT(*) INTO v_item_count
-    FROM tb_carts_items ci
+    FROM tbd_carts_items ci
     JOIN tb_carts c ON c.ID = ci.cart_ID
     WHERE ci.cart_ID = p_cart_ID AND c.user_ID = p_user_ID AND c.status = b'1';
 
@@ -176,7 +256,7 @@ BEGIN
     END IF;
 
     SELECT COUNT(*) INTO v_valid_count
-    FROM tb_carts_items ci
+    FROM tbd_carts_items ci
     JOIN tb_products p ON p.ID = ci.product_ID
     JOIN tbd_products_users_providers pp
       ON pp.user_ID = ci.provider_ID AND pp.product_ID = ci.product_ID
@@ -193,7 +273,7 @@ BEGIN
     END IF;
 
     SELECT SUM(p.current_price * ci.quantity) INTO v_subtotal
-    FROM tb_carts_items ci JOIN tb_products p ON p.ID = ci.product_ID
+    FROM tbd_carts_items ci JOIN tb_products p ON p.ID = ci.product_ID
     WHERE ci.cart_ID = p_cart_ID;
 
     INSERT INTO tb_orders
@@ -203,13 +283,13 @@ BEGIN
 
     INSERT INTO tb_buyer_orders (order_ID, seller_ID, subtotal, shipping_cost, fulfillment_status)
     SELECT p_order_ID, ci.provider_ID, SUM(p.current_price * ci.quantity), 0.00, 'Pending'
-    FROM tb_carts_items ci JOIN tb_products p ON p.ID = ci.product_ID
+    FROM tbd_carts_items ci JOIN tb_products p ON p.ID = ci.product_ID
     WHERE ci.cart_ID = p_cart_ID GROUP BY ci.provider_ID;
 
     INSERT INTO tbd_order_items
         (seller_order_ID, product_offer_ID, product_name, quantity, unit_price)
     SELECT bo.ID, p.ID, p.name, ci.quantity, p.current_price
-    FROM tb_carts_items ci
+    FROM tbd_carts_items ci
     JOIN tb_products p ON p.ID = ci.product_ID
     JOIN tb_buyer_orders bo ON bo.order_ID = p_order_ID AND bo.seller_ID = ci.provider_ID
     WHERE ci.cart_ID = p_cart_ID;

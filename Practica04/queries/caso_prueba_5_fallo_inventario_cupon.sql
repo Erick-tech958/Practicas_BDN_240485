@@ -50,10 +50,13 @@ INSERT INTO tbd_address_components (address_ID, value, component_type) VALUES
 
 CALL sp_create_order_from_cart(@cart_ID, @user_ID, @address_ID, 'HomeDelivery', @order_ID);
 SELECT total_amount INTO @order_total FROM tb_orders WHERE ID = @order_ID;
+/* El cupón de prueba se emite desde el rol interno del procesador. */
+SET ROLE order_processor;
 INSERT INTO tb_gift_coupons (coupon_code, initial_amount, remaining_amount, coupon_status)
 VALUES (CONCAT('CASE5-', @order_ID), @order_total, @order_total, 'Reserved');
 SET @coupon_ID = LAST_INSERT_ID();
 
+SET ROLE buyer;
 INSERT INTO tb_payments
     (order_ID, amount, currency, payment_method, provider, provider_reference, payment_status)
 VALUES (@order_ID, @order_total, 'MXN', 'Coupon', 'SIMULATED_COUPON',

@@ -13,9 +13,9 @@ El index de Practica04 muestra el esquema actualizado y tiene un acceso directo 
 
 El respaldo fuente es [`backups/240485_28.10.26.sql`](backups/240485_28.10.26.sql), para MySQL 8.0. Se conserva como respaldo original; los cambios se aplican con [`scripts/practica04_compras_migration.sql`](scripts/practica04_compras_migration.sql).
 
-La migración agrega un encabezado de orden (`tb_orders`), lo relaciona con las órdenes por vendedor, guarda el método de pago del usuario y sus mensualidades, y agrega soporte para puntos de recolección, cupones y reemplazos. También crea `sp_create_order_from_cart`, que convierte el carrito en una orden y agrupa sus artículos por proveedor. Las cantidades del carrito, las ofertas y los artículos de orden quedan relacionadas mediante claves foráneas.
+La migración agrega un encabezado de orden (`tb_orders`), lo relaciona con las órdenes por vendedor, guarda el método de pago del usuario y sus mensualidades, y agrega soporte para puntos de recolección, cupones y reemplazos. También crea `sp_create_order_from_cart`, que convierte el carrito en una orden y agrupa sus artículos por proveedor. Las cantidades del carrito, las ofertas y los artículos de orden quedan relacionadas mediante claves foráneas. El respaldo contiene triggers que apuntan a siete tablas de auditoría ausentes; la migración también crea esas tablas para que los triggers operen durante los casos.
 
-El index documenta **30 tablas, 270 columnas, 47 relaciones, 82 índices, 28 vistas, 72 triggers, 4 procedimientos y 4 funciones**. Los conteos de filas corresponden al respaldo original; las tablas nuevas de la migración comienzan vacías.
+El index documenta **37 tablas, 322 columnas, 47 relaciones, 82 índices, 28 vistas, 72 triggers, 4 procedimientos y 4 funciones**. Los conteos de filas corresponden al respaldo original; las tablas nuevas de la migración comienzan vacías.
 
 ### Datos incluidos
 
@@ -45,7 +45,11 @@ En una instancia MySQL 8.0 de prueba:
 4. Ejecutar [`scripts/seed_products_provider.sql`](scripts/seed_products_provider.sql).
 5. Conectarse con `app_web` o `app_movil` y ejecutar la consulta del caso deseado. Los escenarios usan `buyer` para registrar la compra y `order_processor` para simular las acciones del sistema.
 
-La migración y las consultas están preparadas contra el respaldo, pero no se ejecutaron en un servidor MySQL desde este entorno porque no hay una conexión de base de datos disponible.
+### Validación de ejecución
+
+Se restauró el respaldo en una instancia MySQL 8.0.46 temporal y aislada, se aplicaron la migración, los permisos y las ofertas de proveedor, y se ejecutaron los cinco casos con la cuenta `app_web`. Los cinco terminaron correctamente: compra y entrega, cinco mensualidades autorizadas y una rechazada con reclamación/reenvío, cancelación y reembolso parcial, recolección en punto, y cancelación por falta de inventario con liberación del cupón.
+
+La instancia MySQL local permanente no pudo iniciarse desde este entorno porque Windows niega acceso al directorio de datos. Por ello, la migración quedó validada sobre una copia temporal del respaldo; todavía debe aplicarse a la instancia permanente para reflejar los cambios allí.
 
 ## Actualizar el index y la página de casos
 
