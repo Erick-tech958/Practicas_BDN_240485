@@ -4,7 +4,7 @@ Proyecto de Bases de Datos para modelar y documentar cinco procesos de compra: r
 
 ## GitPage
 
-- **Aplicación, diccionario de datos y modelo EER:** [Abrir GitPage de Practica04](https://erick-tech958.github.io/Practicas_BDN_240485/Practica04/)
+- **Aplicación, diccionario de datos y modelo EER:** [Abrir GitPage de Practica04](https://erick-tech958.github.io/Practicas_BDN_240485/Practica04/index.html)
 - **Resumen visual de los cinco casos:** [Ver casos de prueba](https://erick-tech958.github.io/Practicas_BDN_240485/Practica04/casos-de-prueba.html)
 
 El index de Practica04 muestra el esquema actualizado y tiene un acceso directo a los casos. El esquema publicado combina el respaldo base con la migración SQL de esta práctica.
